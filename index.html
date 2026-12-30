@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>몽실몽실 뷰티 트래커 | Cloud Beauty Tracker</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Google Fonts: Gowun Dodum & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sky-soft: #e0f2fe;
+      --sky-accent: #7dd3fc;
+      --sky-deep: #38bdf8;
+      --pink-soft: #fce7f3;
+      --pink-accent: #f9a8d4;
+      --pink-deep: #f472b6;
+      --lavender-soft: #ede9fe;
+      --lavender-accent: #c4b5fd;
+      --ink-main: #334155;
+      --ink-sub: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif;
+      color: var(--ink-main);
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(155deg, #e0f2fe 0%, #f8fafc 32%, #fce7f3 68%, #ede9fe 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* 몽실몽실 떠다니는 배경 구름 레이어 */
+    .cloud-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 9999px;
+      filter: blur(2px);
+      box-shadow: 0 10px 30px rgba(255, 255, 255, 0.7);
+      animation: floatCloud linear infinite;
+    }
+
+    .bg-cloud::before,
+    .bg-cloud::after {
+      content: '';
+      position: absolute;
+      background: inherit;
+      border-radius: 9999px;
+    }
+
+    .bg-cloud.c1 {
+      width: 190px;
+      height: 62px;
+      top: 8%;
+      left: -220px;
+      opacity: 0.75;
+      animation-duration: 58s;
+    }
+    .bg-cloud.c1::before { width: 82px; height: 82px; top: -38px; left: 28px; }
+    .bg-cloud.c1::after { width: 66px; height: 66px; top: -28px; right: 30px; }
+
+    .bg-cloud.c2 {
+      width: 240px;
+      height: 76px;
+      top: 34%;
+      left: -280px;
+      opacity: 0.58;
+      animation-duration: 74s;
+      animation-delay: -18s;
+    }
+    .bg-cloud.c2::before { width: 100px; height: 100px; top: -48px; left: 40px; }
+    .bg-cloud.c2::after { width: 80px; height: 80px; top: -32px; right: 38px; }
+
+    .bg-cloud.c3 {
+      width: 165px;
+      height: 54px;
+      top: 66%;
+      left: -200px;
+      opacity: 0.65;
+      animation-duration: 64s;
+      animation-delay: -34s;
+    }
+    .bg-cloud.c3::before { width: 70px; height: 70px; top: -32px; left: 24px; }
+    .bg-cloud.c3::after { width: 58px; height: 58px; top: -22px; right: 26px; }
+
+    .bg-cloud.c4 {
+      width: 210px;
+      height: 66px;
+      top: 84%;
+      left: -240px;
+      opacity: 0.5;
+      animation-duration: 82s;
+      animation-delay: -10s;
+    }
+    .bg-cloud.c4::before { width: 88px; height: 88px; top: -42px; left: 32px; }
+    .bg-cloud.c4::after { width: 72px; height: 72px; top: -30px; right: 32px; }
+
+    @keyframes floatCloud {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 480px)); }
+    }
+
+    /* 글래스모픽 몽실 카드 */
+    .cloud-card {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 28px;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 12px 32px rgba(147, 197, 253, 0.25),
+        0 2px 6px rgba(244, 114, 182, 0.08);
+    }
+
+    .cloud-card-soft {
+      background: rgba(255, 255, 255, 0.64);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 24px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 24px rgba(196, 181, 253, 0.18);
+    }
+
+    /* 통통 튀는 알약 버튼 */
+    .pill-btn {
+      border-radius: 9999px;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, opacity 0.2s ease;
+    }
+    .pill-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+    .pill-btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    .pill-input {
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid rgba(186, 230, 253, 0.9);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pill-input:focus {
+      outline: none;
+      border-color: #f472b6;
+      box-shadow: 0 0 0 4px rgba(249, 168, 212, 0.28);
+    }
+
+    /* 귀여운 버블 체크박스 */
+    .bubble-check {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      border: 2px solid #bae6fd;
+      background: rgba(255, 255, 255, 0.95);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      color: transparent;
+      box-shadow: inset 0 2px 4px rgba(125, 211, 252, 0.18);
+    }
+
+    .bubble-check.checked {
+      background: linear-gradient(135deg, #f9a8d4 0%, #7dd3fc 100%);
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: scale(1.1);
+      box-shadow: 0 6px 14px rgba(244, 114, 182, 0.3);
+    }
+
+    /* Before / After 슬라이더 */
+    .compare-container {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.7);
+      aspect-ratio: 3 / 4;
+      max-height: 430px;
+      width: 100%;
+      user-select: none;
+      touch-action: none;
+      border: 2px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 30px rgba(147, 197, 253, 0.25);
+    }
+    .compare-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .compare-after-wrap {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .compare-knob {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 42px;
+      height: 42px;
+      border-radius: 9999px;
+      background: linear-gradient(135deg, #fce7f3, #e0f2fe);
+      color: #334155;
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(147, 197, 253, 0.4);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* 탭 전환 애니메이션 */
+    .tab-panel {
+      animation: fadePop 0.3s ease;
+    }
+    @keyframes fadePop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <!-- 떠다니는 구름 배경 -->
+  <div class="cloud-layer" aria-hidden="true">
+    <div class="bg-cloud c1"></div>
+    <div class="bg-cloud c2"></div>
+    <div class="bg-cloud c3"></div>
+    <div class="bg-cloud c4"></div>
+  </div>
+
+  <!-- 메인 컨테이너 -->
+  <div class="relative z-10 max-w-4xl mx-auto px-4 pt-5 sm:pt-7 space-y-5">
+
+    <!-- 상단 개인정보/로컬 저장 안내 배너 -->
+    <div class="cloud-card-soft px-4 py-3 sm:px-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+      <p class="text-xs sm:text-[13px] text-[#475569] leading-relaxed">
+        ☁️ 이 링크는 <strong>내 폰·브라우저에만 저장돼요.</strong> 캐시 삭제/기기 변경에 대비해 가끔 JSON 백업을 해두세요!
+      </p>
+      <span id="topTodayBadge" class="inline-flex items-center gap-1 self-start sm:self-center px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-[#0284c7] border border-[#bae6fd] whitespace-nowrap">
+        ✨ <span id="todayLabel"></span>
+      </span>
+    </div>
+
+    <!-- 헤더 & 백업/복원 & 3탭 네비게이션 -->
+    <header class="cloud-card p-5 sm:p-7">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-[#e0f2fe] via-[#fce7f3] to-[#ede9fe] text-[#334155] border border-white mb-2">
+            <span>🫧</span>
+            <span>Cloud Beauty Tracker</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#334155]">
+            몽실몽실 뷰티 트래커 ☁️
+          </h1>
+          <p class="text-sm text-[#64748b] mt-1">
+            구름처럼 가볍게 채우는 나만의 데일리 루틴, 몸무게 기록, 셀카 변화 리포트 ✨
+          </p>
+        </div>
+
+        <!-- 백업 / 복원 알약 버튼 -->
+        <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+          <button
+            type="button"
+            onclick="exportBackupJSON()"
+            class="pill-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#bae6fd] to-[#f9a8d4] text-[#334155] shadow-sm border border-white"
+          >
+            ☁️ JSON 백업(내보내기)
+          </button>
+          <label class="pill-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-white/90 text-[#475569] border border-[#e2e8f0] shadow-sm cursor-pointer">
+            🫧 복원(가져오기)
+            <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+      </div>
+
+      <!-- 3개 세그먼트 알약 탭 -->
+      <nav class="grid grid-cols-3 gap-2 mt-6 p-1.5 rounded-full bg-white/60 border border-white/90 shadow-inner" role="tablist">
+        <button
+          id="tab-checklist"
+          role="tab"
+          aria-selected="true"
+          onclick="switchTab('checklist')"
+          class="pill-btn py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155] shadow-sm"
+        >
+          데일리 체크리스트
+        </button>
+        <button
+          id="tab-weight"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab('weight')"
+          class="pill-btn py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-bold text-[#64748b] hover:bg-white/60"
+        >
+          몸무게 기록지
+        </button>
+        <button
+          id="tab-selfie"
+          role="tab"
+          aria-selected="false"
+          onclick="switchTab('selfie')"
+          class="pill-btn py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-bold text-[#64748b] hover:bg-white/60"
+        >
+          셀카 &amp; 리포트
+        </button>
+      </nav>
+    </header>
+
+    <!-- 토스트 알림 -->
+    <div id="toastBox" class="hidden cloud-card-soft px-4 py-3 text-sm font-medium text-center transition-all"></div>
+
+    <!-- =========================================================
+         TAB 1: 데일리 체크리스트
+    ========================================================= -->
+    <section id="panel-checklist" class="tab-panel space-y-5">
+      <!-- 달성률 요약 카드 -->
+      <div class="cloud-card p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-lg font-bold text-[#334155]">오늘의 몽실 달성률 🫧</h2>
+            <p id="cheerMessage" class="text-sm text-[#ec4899] font-medium mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="progressCount" class="text-xl sm:text-2xl font-bold text-[#334155]">0 / 0</span>
+            <span id="progressPercent" class="px-3 py-1 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-[#fce7f3] to-[#e0f2fe] text-[#334155] border border-white">0%</span>
+          </div>
+        </div>
+        <div class="w-full h-4 bg-white/80 rounded-full overflow-hidden border border-white p-0.5 shadow-inner">
+          <div
+            id="progressBar"
+            class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#f9a8d4] via-[#c4b5fd] to-[#7dd3fc]"
+            style="width: 0%"
+          ></div>
+        </div>
+
+        <!-- 빠른 버튼들 -->
+        <div class="flex flex-wrap items-center gap-2 mt-4">
+          <button
+            type="button"
+            onclick="loadSampleRoutine()"
+            class="pill-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-gradient-to-r from-[#e0f2fe] to-[#fce7f3] text-[#334155] border border-white shadow-sm"
+          >
+            ✨ 기본 뷰티·감량 루틴 불러오기
+          </button>
+          <button
+            type="button"
+            onclick="resetTodayChecks()"
+            class="pill-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-white/90 text-[#475569] border border-[#cbd5e1]"
+          >
+            오늘 체크 초기화
+          </button>
+          <button
+            type="button"
+            onclick="openClearAllModal()"
+            class="pill-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-[#fff1f2] text-[#e11d48] border border-[#fecdd3]"
+          >
+            전체 항목 비우기
+          </button>
+        </div>
+      </div>
+
+      <!-- 새 항목 추가 폼 -->
+      <form id="addChecklistForm" class="cloud-card p-5 sm:p-6 space-y-3">
+        <h3 class="text-base font-bold text-[#334155]">☁️ 새 루틴 항목 추가</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <select id="newItemCategory" class="pill-input sm:col-span-4 px-4 py-2.5 text-sm text-[#334155]">
+            <option value="기초·피부">기초·피부</option>
+            <option value="식단·영양제">식단·영양제</option>
+            <option value="운동·활동량">운동·활동량</option>
+          </select>
+          <input
+            id="newItemText"
+            type="text"
+            placeholder="예: 아침 수분 케어 + 선크림 꼼꼼히 바르기"
+            required
+            class="pill-input sm:col-span-6 px-4 py-2.5 text-sm text-[#334155]"
+          />
+          <button
+            type="submit"
+            class="pill-btn sm:col-span-2 px-4 py-2.5 text-sm font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155] border border-white shadow-sm"
+          >
+            추가
+          </button>
+        </div>
+      </form>
+
+      <!-- 카테고리별 체크리스트 목록 -->
+      <div id="checklistSections" class="space-y-4"></div>
+    </section>
+
+    <!-- =========================================================
+         TAB 2: 몸무게 기록지
+    ========================================================= -->
+    <section id="panel-weight" class="tab-panel hidden space-y-5">
+      <!-- 목표 설정 카드 -->
+      <form id="weightGoalForm" class="cloud-card p-5 sm:p-6 space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-[#334155]">🤍 나만의 목표 체중 설정</h2>
+          <p id="goalHintText" class="text-xs sm:text-sm text-[#64748b] mt-0.5">시작 체중과 목표 체중을 직접 입력해 저장해 보세요.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">시작 체중 (kg)</label>
+            <input id="goalStartInput" type="number" step="0.1" min="20" max="250" placeholder="예: 65.0" required class="pill-input w-full px-4 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">목표 체중 (kg)</label>
+            <input id="goalTargetInput" type="number" step="0.1" min="20" max="250" placeholder="예: 60.0" required class="pill-input w-full px-4 py-2.5 text-sm" />
+          </div>
+          <div class="flex items-end">
+            <button type="submit" class="pill-btn w-full px-5 py-2.5 text-sm font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155] border border-white shadow-sm">
+              목표 저장 ✨
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- 요약 카드 4개 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="cloud-card-soft p-4 text-center">
+          <div class="text-xs text-[#64748b]">시작 체중</div>
+          <div id="wStart" class="text-xl font-bold text-[#334155] mt-1">-</div>
+        </div>
+        <div class="cloud-card-soft p-4 text-center">
+          <div class="text-xs text-[#64748b]">현재 체중</div>
+          <div id="wCurrent" class="text-xl font-bold text-[#ec4899] mt-1">-</div>
+        </div>
+        <div class="cloud-card-soft p-4 text-center">
+          <div class="text-xs text-[#64748b]">목표 체중</div>
+          <div id="wTarget" class="text-xl font-bold text-[#0284c7] mt-1">-</div>
+        </div>
+        <div class="cloud-card-soft p-4 text-center">
+          <div class="text-xs text-[#64748b]">남은 감량</div>
+          <div id="wRemain" class="text-xl font-bold text-[#7c3aed] mt-1">-</div>
+        </div>
+      </div>
+
+      <!-- 목표 달성 프로그레스 바 -->
+      <div class="cloud-card p-5">
+        <div class="flex items-center justify-between text-sm mb-2">
+          <span class="font-bold text-[#334155]">목표 진행률</span>
+          <span id="wGoalPct" class="font-bold text-[#0284c7]">0%</span>
+        </div>
+        <div class="w-full h-3.5 bg-white/80 rounded-full overflow-hidden border border-white p-0.5 shadow-inner">
+          <div id="wGoalBar" class="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-[#7dd3fc] via-[#c4b5fd] to-[#f9a8d4]" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- 체중 기록 입력 폼 -->
+      <form id="weightLogForm" class="cloud-card p-5 sm:p-6 space-y-4">
+        <h3 class="text-base font-bold text-[#334155]">☁️ 오늘의 몸무게 기록</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">날짜</label>
+            <input id="wDate" type="date" required class="pill-input w-full px-4 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">몸무게 (kg)</label>
+            <input id="wValue" type="number" step="0.1" min="20" max="250" placeholder="예: 64.2" required class="pill-input w-full px-4 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">메모 (선택)</label>
+            <input id="wMemo" type="text" placeholder="예: 식단 잘 지킨 날 🤍" class="pill-input w-full px-4 py-2.5 text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="pill-btn w-full sm:w-auto px-6 py-2.5 text-sm font-bold bg-gradient-to-r from-[#f9a8d4] to-[#7dd3fc] text-[#334155] border border-white shadow-sm">
+          기록 추가
+        </button>
+      </form>
+
+      <!-- Chart.js 그래프 -->
+      <div class="cloud-card p-5 sm:p-6">
+        <h3 class="text-base font-bold text-[#334155] mb-3">✨ 몸무게 변화 추이 그래프</h3>
+        <div class="relative h-64 w-full">
+          <canvas id="weightChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 기록 히스토리 리스트 -->
+      <div class="cloud-card p-5 sm:p-6">
+        <h3 class="text-base font-bold text-[#334155] mb-3">🫧 기록 히스토리 (최신순)</h3>
+        <div id="weightList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         TAB 3: 셀카 & 리포트
+    ========================================================= -->
+    <section id="panel-selfie" class="tab-panel hidden space-y-5">
+      <!-- 셀카 업로드 카드 -->
+      <form id="selfieForm" class="cloud-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-bold text-[#334155]">☁️ 매일 셀카 기록하기</h2>
+            <p class="text-xs text-[#64748b] mt-0.5">사진은 자동 압축(최대 720px · JPEG 0.7)되어 브라우저에 안전하게 저장돼요.</p>
+          </div>
+          <span id="storageUsageBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-white/90 text-[#0284c7] border border-[#bae6fd]">
+            용량: 0 KB
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">날짜</label>
+            <input id="sDate" type="date" required class="pill-input w-full px-4 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">사진 선택</label>
+            <input id="sFile" type="file" accept="image/*" required class="pill-input w-full px-3 py-1.5 text-sm file:mr-3 file:rounded-full file:border-0 file:bg-gradient-to-r file:from-[#e0f2fe] file:to-[#fce7f3] file:px-3.5 file:py-1.5 file:text-xs file:font-bold file:text-[#334155]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">메모 (선택)</label>
+          <input id="sMemo" type="text" placeholder="예: 붓기, 피부 톤, 기분 등을 짧게 기록해 보세요" class="pill-input w-full px-4 py-2.5 text-sm" />
+        </div>
+
+        <div id="uploadPreviewWrap" class="hidden items-center gap-4 p-3 rounded-2xl bg-white/75 border border-white">
+          <img id="uploadPreviewImg" alt="업로드 미리보기" class="w-16 h-20 object-cover rounded-2xl border border-white shadow-sm" />
+          <div class="text-xs text-[#475569]">
+            <div id="uploadPreviewInfo" class="font-bold text-[#334155]"></div>
+            <div class="mt-0.5 text-[#64748b]">압축 완료! 아래 버튼을 눌러 저장해 주세요.</div>
+          </div>
+        </div>
+
+        <button type="submit" class="pill-btn w-full sm:w-auto px-6 py-2.5 text-sm font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155] border border-white shadow-sm">
+          셀카 저장 ✨
+        </button>
+      </form>
+
+      <!-- Before / After 비교 -->
+      <div class="cloud-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-[#334155]">🫧 Before / After 비교</h2>
+            <p class="text-xs text-[#64748b]">두 날짜의 셀카를 골라 나란히 보거나 슬라이더로 비교해 보세요.</p>
+          </div>
+          <div class="inline-flex rounded-full bg-white/70 p-1 border border-white self-start">
+            <button id="modeSideBtn" type="button" onclick="setCompareMode('side')" class="pill-btn px-3.5 py-1.5 text-xs font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155]">
+              나란히 보기
+            </button>
+            <button id="modeSliderBtn" type="button" onclick="setCompareMode('slider')" class="pill-btn px-3.5 py-1.5 text-xs font-bold text-[#64748b]">
+              슬라이더 비교
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">Before (이전 사진)</label>
+            <select id="beforeSelect" onchange="renderComparison()" class="pill-input w-full px-4 py-2.5 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">After (최근 사진)</label>
+            <select id="afterSelect" onchange="renderComparison()" class="pill-input w-full px-4 py-2.5 text-sm"></select>
+          </div>
+        </div>
+
+        <div id="compareEmpty" class="rounded-3xl border-2 border-dashed border-[#bae6fd] bg-white/50 p-8 text-center text-sm text-[#64748b]">
+          셀카를 2장 이상 저장하면 Before / After 비교와 몽실 리포트 카드를 만들 수 있어요! ☁️
+        </div>
+
+        <!-- 나란히 보기 -->
+        <div id="compareSideView" class="hidden grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="rounded-3xl overflow-hidden bg-white/85 border-2 border-white shadow-md">
+            <div class="px-4 py-2 bg-[#e0f2fe]/70 text-xs font-bold text-[#0369a1] flex justify-between">
+              <span>BEFORE</span>
+              <span id="sideBeforeDate"></span>
+            </div>
+            <img id="sideBeforeImg" alt="Before 셀카" class="w-full aspect-[3/4] object-cover" />
+            <p id="sideBeforeMemo" class="p-3 text-xs text-[#475569]"></p>
+          </div>
+          <div class="rounded-3xl overflow-hidden bg-white/85 border-2 border-white shadow-md">
+            <div class="px-4 py-2 bg-[#fce7f3]/80 text-xs font-bold text-[#be185d] flex justify-between">
+              <span>AFTER</span>
+              <span id="sideAfterDate"></span>
+            </div>
+            <img id="sideAfterImg" alt="After 셀카" class="w-full aspect-[3/4] object-cover" />
+            <p id="sideAfterMemo" class="p-3 text-xs text-[#475569]"></p>
+          </div>
+        </div>
+
+        <!-- 슬라이더 비교 -->
+        <div id="compareSliderView" class="hidden space-y-2">
+          <div id="sliderBox" class="compare-container">
+            <img id="sliderBeforeImg" alt="Before 셀카" class="compare-layer" />
+            <div id="sliderAfterWrap" class="compare-after-wrap" style="clip-path: inset(0 0 0 50%);">
+              <img id="sliderAfterImg" alt="After 셀카" class="compare-layer" />
+            </div>
+            <div id="sliderDivider" class="compare-divider" style="left: 50%;"></div>
+            <div id="sliderKnob" class="compare-knob" style="left: 50%;">↔</div>
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full text-[11px] font-bold bg-[#0284c7]/75 text-white backdrop-blur-sm">BEFORE</span>
+            <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] font-bold bg-[#ec4899]/80 text-white backdrop-blur-sm">AFTER</span>
+          </div>
+          <input id="sliderRange" type="range" min="0" max="100" value="50" oninput="updateSliderPos(this.value)" class="w-full accent-[#f472b6]" />
+        </div>
+      </div>
+
+      <!-- 한 달 변화 리포트 카드 생성기 -->
+      <div class="cloud-card p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-[#334155]">✨ 한 달 변화 리포트 카드 생성기</h2>
+            <p class="text-xs text-[#64748b]">선택한 월 또는 가장 처음·최근 기록을 묶어 몽실몽실한 PNG 카드로 만들어 드려요.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="generateMonthlyReport()" class="pill-btn px-4 py-2 text-xs sm:text-sm font-bold bg-gradient-to-r from-[#7dd3fc] via-[#c4b5fd] to-[#f9a8d4] text-[#334155] border border-white shadow-sm">
+              리포트 이미지 생성
+            </button>
+            <button type="button" onclick="copyReportText()" class="pill-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-white/90 text-[#475569] border border-[#e2e8f0]">
+              문구 복사
+            </button>
+            <button type="button" onclick="downloadReportPNG()" class="pill-btn px-4 py-2 text-xs sm:text-sm font-semibold bg-[#fce7f3] text-[#be185d] border border-[#fbcfe8]">
+              PNG 다운로드
+            </button>
+          </div>
+        </div>
+
+        <div id="reportPreviewWrap" class="hidden space-y-3">
+          <canvas id="reportCanvas" class="w-full max-w-md mx-auto rounded-3xl shadow-lg border-2 border-white"></canvas>
+          <p id="reportSummaryText" class="text-xs sm:text-sm text-[#475569] bg-white/75 rounded-2xl p-4 border border-white whitespace-pre-line"></p>
+        </div>
+      </div>
+
+      <!-- 폴라로이드 구름 갤러리 -->
+      <div class="cloud-card p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-lg font-bold text-[#334155]">🤍 셀카 갤러리</h3>
+          <span id="galleryCount" class="px-3 py-1 rounded-full text-xs font-bold bg-white/85 text-[#64748b] border border-white">0장</span>
+        </div>
+        <div id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 항목 수정 모달 -->
+  <div id="editItemModal" class="hidden fixed inset-0 z-50 bg-[#334155]/40 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeEditModal(event)">
+    <form id="editItemForm" class="cloud-card max-w-md w-full p-6 space-y-4 bg-white/95" onclick="event.stopPropagation()">
+      <h3 class="text-lg font-bold text-[#334155]">루틴 항목 수정 ✨</h3>
+      <input type="hidden" id="editItemId" />
+      <div>
+        <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">카테고리</label>
+        <select id="editItemCategory" class="pill-input w-full px-4 py-2.5 text-sm">
+          <option value="기초·피부">기초·피부</option>
+          <option value="식단·영양제">식단·영양제</option>
+          <option value="운동·활동량">운동·활동량</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-xs font-semibold text-[#475569] mb-1 pl-2">내용</label>
+        <input id="editItemText" type="text" required class="pill-input w-full px-4 py-2.5 text-sm" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeEditModal()" class="pill-btn px-4 py-2 text-xs font-bold bg-slate-100 text-slate-600">취소</button>
+        <button type="submit" class="pill-btn px-5 py-2 text-xs font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155]">저장</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- 전체 비우기 확인 모달 -->
+  <div id="clearAllModal" class="hidden fixed inset-0 z-50 bg-[#334155]/40 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeClearAllModal(event)">
+    <div class="cloud-card max-w-sm w-full p-6 space-y-3 text-center bg-white/95" onclick="event.stopPropagation()">
+      <div class="text-3xl">🫧</div>
+      <h3 class="text-base font-bold text-[#334155]">모든 체크리스트 항목을 비울까요?</h3>
+      <p class="text-xs text-[#64748b]">삭제된 항목은 복구할 수 없어요. 필요하다면 먼저 JSON 백업을 해주세요.</p>
+      <div class="flex justify-center gap-2 pt-2">
+        <button type="button" onclick="closeClearAllModal()" class="pill-btn px-4 py-2 text-xs font-bold bg-slate-100 text-slate-600">취소</button>
+        <button type="button" onclick="confirmClearAll()" class="pill-btn px-4 py-2 text-xs font-bold bg-[#ffe4e6] text-[#e11d48]">전체 비우기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 사진 확대 모달 -->
+  <div id="photoModal" class="hidden fixed inset-0 z-50 bg-[#1e293b]/55 backdrop-blur-sm flex items-center justify-center p-4" onclick="closePhotoModal(event)">
+    <div class="bg-white/95 rounded-[28px] max-w-lg w-full overflow-hidden shadow-2xl border-2 border-white" onclick="event.stopPropagation()">
+      <div class="relative bg-[#0f172a]">
+        <img id="modalImg" src="" alt="확대 셀카" class="w-full max-h-[65vh] object-contain mx-auto" />
+        <button type="button" onclick="closePhotoModal()" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/80 text-[#334155] font-bold flex items-center justify-center hover:bg-white">✕</button>
+      </div>
+      <div class="p-5 space-y-3">
+        <div id="modalDate" class="text-sm font-bold text-[#334155]"></div>
+        <p id="modalMemo" class="text-sm text-[#64748b]"></p>
+        <div class="flex justify-end">
+          <button id="modalDeleteBtn" type="button" class="pill-btn px-4 py-2 text-xs font-bold bg-[#ffe4e6] text-[#e11d48]">사진 삭제</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // localStorage 키 정의
+    // =========================================================
+    const KEYS = {
+      items: 'cloud_beauty_items_v1',
+      checked: 'cloud_beauty_checked_v1',
+      goal: 'cloud_beauty_goal_v1',
+      weights: 'cloud_beauty_weights_v1',
+      selfies: 'cloud_beauty_selfies_v1'
+    };
+
+    const CATEGORIES = ['기초·피부', '식단·영양제', '운동·활동량'];
+
+    const SAMPLE_ROUTINE = [
+      { category: '기초·피부', text: '아침 수분 케어 + 선크림 꼼꼼히 바르기' },
+      { category: '기초·피부', text: '낮 동안 촉촉한 립밤 챙겨 바르기' },
+      { category: '기초·피부', text: '저녁 세안 후 보습 레이어링 & 자기 전 립밤 듬뿍' },
+      { category: '기초·피부', text: '5분 목선·쇄골 림프 마사지 & 승모근 스트레칭' },
+      { category: '식단·영양제', text: '국물·찌개는 건더기 위주로 먹기 (나트륨 줄이기)' },
+      { category: '식단·영양제', text: '매 끼니 단백질 반찬 먼저 먹기' },
+      { category: '식단·영양제', text: '하루 물 1.5~2L 충분히 마시기' },
+      { category: '운동·활동량', text: '식후 10~15분 가볍게 걷기' },
+      { category: '운동·활동량', text: '오늘 목표 걸음 수 달성하기' }
+    ];
+
+    // 상태 변수
+    let items = [];
+    let checkedIds = [];
+    let weightGoal = null;
+    let weights = [];
+    let selfies = [];
+    let pendingImage = null;
+    let compareMode = 'side';
+    let weightChart = null;
+    let lastReportText = '';
+    let hasGeneratedReport = false;
+
+    // =========================================================
+    // 공통 유틸리티
+    // =========================================================
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().slice(0, 10);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.className = `cloud-card-soft px-4 py-3 text-sm font-bold text-center transition-all ${
+        isError ? 'text-[#e11d48] bg-[#fff1f2]/90' : 'text-[#0369a1] bg-white/90'
+      }`;
+      box.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => box.classList.add('hidden'), 3600);
+    }
+
+    function loadData() {
+      try { items = JSON.parse(localStorage.getItem(KEYS.items) || '[]'); } catch { items = []; }
+      try { checkedIds = JSON.parse(localStorage.getItem(KEYS.checked) || '[]'); } catch { checkedIds = []; }
+      try { weightGoal = JSON.parse(localStorage.getItem(KEYS.goal) || 'null'); } catch { weightGoal = null; }
+      try { weights = JSON.parse(localStorage.getItem(KEYS.weights) || '[]'); } catch { weights = []; }
+      try { selfies = JSON.parse(localStorage.getItem(KEYS.selfies) || '[]'); } catch { selfies = []; }
+      weights.sort((a, b) => a.date.localeCompare(b.date));
+      selfies.sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+    }
+
+    function saveKey(key, val) {
+      localStorage.setItem(key, JSON.stringify(val));
+    }
+
+    // =========================================================
+    // 탭 전환
+    // =========================================================
+    function switchTab(tab) {
+      ['checklist', 'weight', 'selfie'].forEach((t) => {
+        const active = t === tab;
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', !active);
+        const btn = document.getElementById(`tab-${t}`);
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'pill-btn py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155] shadow-sm'
+          : 'pill-btn py-2.5 px-2 sm:px-4 text-xs sm:text-sm font-bold text-[#64748b] hover:bg-white/60';
+      });
+      if (tab === 'weight') renderWeightChart();
+      if (tab === 'selfie') {
+        updateStorageBadge();
+        renderComparison();
+      }
+    }
+
+    // =========================================================
+    // JSON 백업 / 복원
+    // =========================================================
+    function exportBackupJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        items,
+        checkedIds,
+        weightGoal,
+        weights,
+        selfies
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cloud-beauty-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('☁️ JSON 백업 파일을 저장했어요!');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          items = Array.isArray(data.items) ? data.items : [];
+          checkedIds = Array.isArray(data.checkedIds) ? data.checkedIds : [];
+          weightGoal = data.weightGoal || null;
+          weights = Array.isArray(data.weights) ? data.weights : [];
+          selfies = Array.isArray(data.selfies) ? data.selfies : [];
+          saveKey(KEYS.items, items);
+          saveKey(KEYS.checked, checkedIds);
+          saveKey(KEYS.goal, weightGoal);
+          saveKey(KEYS.weights, weights);
+          saveKey(KEYS.selfies, selfies);
+          renderAll();
+          showToast('✨ 백업 데이터를 성공적으로 복원했어요!');
+        } catch {
+          showToast('올바른 JSON 백업 파일이 아니에요.', true);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // (1) 데일리 체크리스트 CRUD
+    // =========================================================
+    function renderChecklist() {
+      const container = document.getElementById('checklistSections');
+      const total = items.length;
+      const done = items.filter((i) => checkedIds.includes(i.id)).length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('progressCount').textContent = `${done} / ${total}`;
+      document.getElementById('progressPercent').textContent = `${pct}%`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      let cheer = '루틴을 추가하거나 "기본 뷰티·감량 루틴 불러오기"로 시작해 보세요! ☁️';
+      if (total > 0) {
+        if (pct === 100) cheer = '구름처럼 완벽한 하루! 오늘 루틴 100% 달성 ✨';
+        else if (pct >= 70) cheer = '정말 잘하고 있어요! 반짝반짝 빛나는 하루네요 🫧';
+        else if (pct >= 40) cheer = '몽실몽실 좋은 페이스예요! 조금씩 더 채워봐요 🤍';
+        else if (pct > 0) cheer = '첫 버블을 채웠어요! 오늘도 나를 아껴줘요 ☁️';
+        else cheer = '오늘도 가볍게 하나부터 톡 눌러볼까요?';
+      }
+      document.getElementById('cheerMessage').textContent = cheer;
+
+      if (total === 0) {
+        container.innerHTML = `
+          <div class="cloud-card p-8 text-center space-y-2">
+            <div class="text-3xl">☁️</div>
+            <p class="text-sm font-bold text-[#334155]">아직 체크리스트가 비어 있어요.</p>
+            <p class="text-xs text-[#64748b]">위에서 나만의 항목을 추가하거나 <strong>기본 뷰티·감량 루틴 불러오기</strong> 버튼을 눌러보세요!</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = CATEGORIES.map((cat) => {
+        const list = items.filter((i) => i.category === cat);
+        if (list.length === 0) return '';
+        const badgeStyle = cat === '기초·피부'
+          ? 'bg-[#fce7f3] text-[#be185d]'
+          : cat === '식단·영양제'
+          ? 'bg-[#e0f2fe] text-[#0369a1]'
+          : 'bg-[#ede9fe] text-[#6d28d9]';
+
+        const rows = list.map((item) => {
+          const checked = checkedIds.includes(item.id);
+          return `
+            <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/75 border border-white transition hover:bg-white/95">
+              <button type="button" onclick="toggleCheck('${item.id}')" class="flex-1 flex items-center gap-3 text-left min-w-0">
+                <span class="bubble-check ${checked ? 'checked' : ''}">✓</span>
+                <span class="text-sm font-medium break-words ${checked ? 'line-through text-[#94a3b8]' : 'text-[#334155]'}">${escapeHtml(item.text)}</span>
+              </button>
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <button type="button" onclick="openEditModal('${item.id}')" class="pill-btn px-2.5 py-1 text-[11px] font-bold bg-[#e0f2fe] text-[#0369a1]">수정</button>
+                <button type="button" onclick="deleteItem('${item.id}')" class="pill-btn px-2.5 py-1 text-[11px] font-bold bg-[#ffe4e6] text-[#e11d48]">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="cloud-card p-5 space-y-2.5">
+            <span class="inline-flex px-3 py-1 rounded-full text-xs font-bold ${badgeStyle}">${escapeHtml(cat)}</span>
+            <div class="space-y-2">${rows}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCheck(id) {
+      const idx = checkedIds.indexOf(id);
+      if (idx >= 0) checkedIds.splice(idx, 1);
+      else checkedIds.push(id);
+      saveKey(KEYS.checked, checkedIds);
+      renderChecklist();
+    }
+
+    function loadSampleRoutine() {
+      const now = Date.now();
+      const added = SAMPLE_ROUTINE.map((r, i) => ({
+        id: `sample-${now}-${i}`,
+        category: r.category,
+        text: r.text
+      }));
+      items = [...items, ...added];
+      saveKey(KEYS.items, items);
+      renderChecklist();
+      showToast('✨ 기본 뷰티·감량 루틴 9개를 불러왔어요!');
+    }
+
+    function resetTodayChecks() {
+      checkedIds = [];
+      saveKey(KEYS.checked, checkedIds);
+      renderChecklist();
+      showToast('🫧 오늘 체크 상태를 초기화했어요.');
+    }
+
+    function openClearAllModal() {
+      document.getElementById('clearAllModal').classList.remove('hidden');
+    }
+
+    function closeClearAllModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('clearAllModal').classList.add('hidden');
+    }
+
+    function confirmClearAll() {
+      items = [];
+      checkedIds = [];
+      saveKey(KEYS.items, items);
+      saveKey(KEYS.checked, checkedIds);
+      closeClearAllModal();
+      renderChecklist();
+      showToast('모든 체크리스트 항목을 비웠어요.');
+    }
+
+    function openEditModal(id) {
+      const item = items.find((i) => i.id === id);
+      if (!item) return;
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('editItemCategory').value = item.category;
+      document.getElementById('editItemText').value = item.text;
+      document.getElementById('editItemModal').classList.remove('hidden');
+    }
+
+    function closeEditModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('editItemModal').classList.add('hidden');
+    }
+
+    function deleteItem(id) {
+      items = items.filter((i) => i.id !== id);
+      checkedIds = checkedIds.filter((c) => c !== id);
+      saveKey(KEYS.items, items);
+      saveKey(KEYS.checked, checkedIds);
+      renderChecklist();
+      showToast('항목이 삭제되었어요.');
+    }
+
+    // =========================================================
+    // (2) 몸무게 기록지
+    // =========================================================
+    function getWeightStats() {
+      const sorted = [...weights].sort((a, b) => a.date.localeCompare(b.date));
+      const startKg = weightGoal?.startKg ?? (sorted[0]?.weight ?? null);
+      const targetKg = weightGoal?.targetKg ?? null;
+      const currentKg = sorted.length > 0 ? sorted[sorted.length - 1].weight : startKg;
+      let remainKg = null;
+      let goalPct = 0;
+
+      if (startKg !== null && targetKg !== null && currentKg !== null) {
+        remainKg = Number((currentKg - targetKg).toFixed(1));
+        const totalNeed = startKg - targetKg;
+        if (totalNeed > 0) {
+          goalPct = Math.max(0, Math.min(100, Math.round(((startKg - currentKg) / totalNeed) * 100)));
+        } else if (totalNeed < 0) {
+          goalPct = Math.max(0, Math.min(100, Math.round(((currentKg - startKg) / Math.abs(totalNeed)) * 100)));
+        }
+      }
+      return { sorted, startKg, currentKg, targetKg, remainKg, goalPct };
+    }
+
+    function renderWeightUI() {
+      if (weightGoal) {
+        document.getElementById('goalStartInput').value = weightGoal.startKg;
+        document.getElementById('goalTargetInput').value = weightGoal.targetKg;
+        document.getElementById('goalHintText').textContent = `내 목표: ${Number(weightGoal.startKg).toFixed(1)}kg → ${Number(weightGoal.targetKg).toFixed(1)}kg`;
+      }
+
+      const { sorted, startKg, currentKg, targetKg, remainKg, goalPct } = getWeightStats();
+      document.getElementById('wStart').textContent = startKg !== null ? `${Number(startKg).toFixed(1)} kg` : '-';
+      document.getElementById('wCurrent').textContent = currentKg !== null ? `${Number(currentKg).toFixed(1)} kg` : '-';
+      document.getElementById('wTarget').textContent = targetKg !== null ? `${Number(targetKg).toFixed(1)} kg` : '-';
+      document.getElementById('wRemain').textContent = remainKg !== null ? `${remainKg > 0 ? remainKg.toFixed(1) : '0.0'} kg` : '-';
+      document.getElementById('wGoalPct').textContent = `${goalPct}%`;
+      document.getElementById('wGoalBar').style.width = `${goalPct}%`;
+
+      const listEl = document.getElementById('weightList');
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<div class="rounded-2xl border-2 border-dashed border-[#bae6fd] bg-white/50 p-6 text-center text-xs text-[#64748b]">아직 몸무게 기록이 없어요. 첫 기록을 남겨보세요! ☁️</div>`;
+      } else {
+        const reversed = [...sorted].reverse();
+        listEl.innerHTML = reversed.map((w, idx) => {
+          const prev = reversed[idx + 1];
+          const diff = prev ? (w.weight - prev.weight).toFixed(1) : null;
+          let badge = '';
+          if (diff !== null) {
+            const n = Number(diff);
+            if (n < 0) badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#dcfce7] text-[#15803d]">${diff}kg</span>`;
+            else if (n > 0) badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#fce7f3] text-[#be185d]">+${diff}kg</span>`;
+            else badge = `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#e0f2fe] text-[#0369a1]">0.0kg</span>`;
+          }
+          return `
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/80 border border-white">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-[#334155]">${w.date}</span>
+                  <span class="text-sm font-bold text-[#ec4899]">${Number(w.weight).toFixed(1)} kg</span>
+                  ${badge}
+                </div>
+                <p class="text-xs text-[#64748b] mt-0.5">${escapeHtml(w.memo || '메모 없음')}</p>
+              </div>
+              <button type="button" onclick="deleteWeight('${w.id}')" class="pill-btn px-3 py-1 text-xs font-bold bg-[#ffe4e6] text-[#e11d48]">삭제</button>
+            </div>
+          `;
+        }).join('');
+      }
+      renderWeightChart();
+    }
+
+    function deleteWeight(id) {
+      weights = weights.filter((w) => w.id !== id);
+      saveKey(KEYS.weights, weights);
+      renderWeightUI();
+      showToast('체중 기록이 삭제되었어요.');
+    }
+
+    function renderWeightChart() {
+      const canvas = document.getElementById('weightChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const { sorted, targetKg } = getWeightStats();
+
+      if (weightChart) weightChart.destroy();
+
+      const labels = sorted.map((w) => w.date.slice(5));
+      const data = sorted.map((w) => Number(w.weight));
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 240);
+      grad.addColorStop(0, 'rgba(125, 211, 252, 0.45)');
+      grad.addColorStop(1, 'rgba(249, 168, 212, 0.08)');
+
+      const datasets = [
+        {
+          label: '몸무게 (kg)',
+          data,
+          borderColor: '#f472b6',
+          backgroundColor: grad,
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointRadius: 5,
+          pointBackgroundColor: '#ffffff',
+          pointBorderColor: '#38bdf8',
+          pointBorderWidth: 2.5
+        }
+      ];
+
+      if (targetKg !== null && labels.length > 0) {
+        datasets.push({
+          label: `목표 (${Number(targetKg).toFixed(1)}kg)`,
+          data: labels.map(() => Number(targetKg)),
+          borderColor: '#94a3b8',
+          borderDash: [6, 6],
+          borderWidth: 2,
+          pointRadius: 0,
+          fill: false
+        });
+      }
+
+      weightChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top' },
+            tooltip: {
+              backgroundColor: 'rgba(255, 255, 255, 0.95)',
+              titleColor: '#334155',
+              bodyColor: '#ec4899',
+              borderColor: '#bae6fd',
+              borderWidth: 1,
+              cornerRadius: 12,
+              padding: 10
+            }
+          },
+          scales: {
+            x: { grid: { color: 'rgba(148, 163, 184, 0.12)' } },
+            y: { beginAtZero: false, grid: { color: 'rgba(148, 163, 184, 0.15)' } }
+          }
+        }
+      });
+    }
+
+    // =========================================================
+    // (3) 셀카 압축 저장 & 갤러리
+    // =========================================================
+    function compressImage(file, maxSize = 720, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('파일을 읽지 못했어요.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('이미지 로드에 실패했어요.'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > height && width > maxSize) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else if (height >= width && height > maxSize) {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve({ dataUrl: canvas.toDataURL('image/jpeg', quality), width, height });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function updateStorageBadge() {
+      const raw = localStorage.getItem(KEYS.selfies) || '';
+      const bytes = new Blob([raw]).size;
+      const label = bytes > 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
+      document.getElementById('storageUsageBadge').textContent = `용량: ${label} / ~5MB`;
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      document.getElementById('galleryCount').textContent = `${selfies.length}장`;
+
+      if (selfies.length === 0) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border-2 border-dashed border-[#bae6fd] bg-white/50 p-8 text-center text-xs text-[#64748b]">아직 저장된 셀카가 없어요. 첫 셀카를 기록해 보세요! 🫧</div>`;
+        return;
+      }
+
+      const reversed = [...selfies].reverse();
+      grid.innerHTML = reversed.map((s) => `
+        <button type="button" onclick="openPhotoModal('${s.id}')" class="group text-left bg-white/90 p-2 pb-3 rounded-3xl border-2 border-white shadow-md hover:-translate-y-1 transition">
+          <div class="aspect-[3/4] rounded-2xl overflow-hidden bg-[#f1f5f9]">
+            <img src="${s.image}" alt="${s.date} 셀카" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+          </div>
+          <div class="px-1.5 pt-2">
+            <div class="text-xs font-bold text-[#334155]">${s.date}</div>
+            <div class="text-[11px] text-[#64748b] truncate mt-0.5">${escapeHtml(s.memo || '메모 없음')}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function openPhotoModal(id) {
+      const item = selfies.find((s) => s.id === id);
+      if (!item) return;
+      document.getElementById('modalImg').src = item.image;
+      document.getElementById('modalDate').textContent = `☁️ ${item.date}`;
+      document.getElementById('modalMemo').textContent = item.memo || '메모 없음';
+      document.getElementById('modalDeleteBtn').onclick = () => deleteSelfie(item.id);
+      document.getElementById('photoModal').classList.remove('hidden');
+    }
+
+    function closePhotoModal(e) {
+      if (e && e.target !== e.currentTarget) return;
+      document.getElementById('photoModal').classList.add('hidden');
+    }
+
+    function deleteSelfie(id) {
+      selfies = selfies.filter((s) => s.id !== id);
+      saveKey(KEYS.selfies, selfies);
+      closePhotoModal();
+      updateStorageBadge();
+      renderGallery();
+      renderComparison();
+      showToast('셀카가 삭제되었어요.');
+    }
+
+    // =========================================================
+    // Before / After 비교
+    // =========================================================
+    function setCompareMode(mode) {
+      compareMode = mode;
+      const sideBtn = document.getElementById('modeSideBtn');
+      const sliderBtn = document.getElementById('modeSliderBtn');
+      sideBtn.className = mode === 'side'
+        ? 'pill-btn px-3.5 py-1.5 text-xs font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155]'
+        : 'pill-btn px-3.5 py-1.5 text-xs font-bold text-[#64748b]';
+      sliderBtn.className = mode === 'slider'
+        ? 'pill-btn px-3.5 py-1.5 text-xs font-bold bg-gradient-to-r from-[#7dd3fc] to-[#f9a8d4] text-[#334155]'
+        : 'pill-btn px-3.5 py-1.5 text-xs font-bold text-[#64748b]';
+      renderComparison();
+    }
+
+    function updateSliderPos(val) {
+      const pct = Math.max(0, Math.min(100, Number(val)));
+      document.getElementById('sliderAfterWrap').style.clipPath = `inset(0 0 0 ${pct}%)`;
+      document.getElementById('sliderDivider').style.left = `${pct}%`;
+      document.getElementById('sliderKnob').style.left = `${pct}%`;
+    }
+
+    function renderComparison() {
+      const bSel = document.getElementById('beforeSelect');
+      const aSel = document.getElementById('afterSelect');
+      const prevB = bSel.value;
+      const prevA = aSel.value;
+
+      const options = selfies.map((s) => `<option value="${s.id}">${s.date} ${s.memo ? '· ' + escapeHtml(s.memo.slice(0, 14)) : ''}</option>`).join('');
+      bSel.innerHTML = options;
+      aSel.innerHTML = options;
+
+      const empty = document.getElementById('compareEmpty');
+      const sideView = document.getElementById('compareSideView');
+      const sliderView = document.getElementById('compareSliderView');
+
+      if (selfies.length < 2) {
+        empty.classList.remove('hidden');
+        sideView.classList.add('hidden');
+        sideView.classList.remove('grid');
+        sliderView.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      bSel.value = selfies.some((s) => s.id === prevB) ? prevB : selfies[0].id;
+      aSel.value = selfies.some((s) => s.id === prevA) ? prevA : selfies[selfies.length - 1].id;
+
+      const bItem = selfies.find((s) => s.id === bSel.value) || selfies[0];
+      const aItem = selfies.find((s) => s.id === aSel.value) || selfies[selfies.length - 1];
+
+      if (compareMode === 'side') {
+        sideView.classList.remove('hidden');
+        sideView.classList.add('grid');
+        sliderView.classList.add('hidden');
+        document.getElementById('sideBeforeDate').textContent = bItem.date;
+        document.getElementById('sideBeforeImg').src = bItem.image;
+        document.getElementById('sideBeforeMemo').textContent = bItem.memo || '메모 없음';
+        document.getElementById('sideAfterDate').textContent = aItem.date;
+        document.getElementById('sideAfterImg').src = aItem.image;
+        document.getElementById('sideAfterMemo').textContent = aItem.memo || '메모 없음';
+      } else {
+        sideView.classList.add('hidden');
+        sideView.classList.remove('grid');
+        sliderView.classList.remove('hidden');
+        document.getElementById('sliderBeforeImg').src = bItem.image;
+        document.getElementById('sliderAfterImg').src = aItem.image;
+        updateSliderPos(document.getElementById('sliderRange').value);
+      }
+    }
+
+    // =========================================================
+    // 몽실몽실 PNG 리포트 카드 생성기
+    // =========================================================
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function generateMonthlyReport() {
+      const { startKg, currentKg, targetKg } = getWeightStats();
+      const totalItems = items.length;
+      const doneItems = items.filter((i) => checkedIds.includes(i.id)).length;
+      const checkPct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      const bItem = selfies.length >= 2
+        ? (selfies.find((s) => s.id === document.getElementById('beforeSelect').value) || selfies[0])
+        : (selfies[0] || null);
+      const aItem = selfies.length >= 2
+        ? (selfies.find((s) => s.id === document.getElementById('afterSelect').value) || selfies[selfies.length - 1])
+        : null;
+
+      const weightText = (startKg !== null && currentKg !== null)
+        ? `${Number(startKg).toFixed(1)}kg → ${Number(currentKg).toFixed(1)}kg (${currentKg - startKg > 0 ? '+' : ''}${(currentKg - startKg).toFixed(1)}kg)`
+        : '아직 체중 기록이 없어요';
+
+      const periodText = (bItem && aItem)
+        ? `${bItem.date} → ${aItem.date}`
+        : `${getTodayISO()} 기준 리포트`;
+
+      lastReportText = [
+        `☁️ 몽실몽실 뷰티 트래커 리포트`,
+        `기간: ${periodText}`,
+        `몸무게 변화: ${weightText}${targetKg !== null ? ` (목표 ${Number(targetKg).toFixed(1)}kg)` : ''}`,
+        `총 셀카 기록: ${selfies.length}장`,
+        `오늘 체크리스트 달성: ${doneItems} / ${totalItems} (${checkPct}%)`
+      ].join('\n');
+
+      const canvas = document.getElementById('reportCanvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+
+      // 파스텔 구름 그라데이션 배경
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#e0f2fe');
+      grad.addColorStop(0.5, '#f8fafc');
+      grad.addColorStop(1, '#fce7f3');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 떠있는 구름 장식
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      [[180, 120, 70], [240, 110, 56], [860, 150, 68], [920, 140, 52], [140, 1240, 66], [940, 1220, 74]].forEach(([cx, cy, r]) => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 안쪽 둥근 카드
+      drawRoundRect(ctx, 64, 70, 952, 1210, 48);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 42px "Gowun Dodum", "Noto Sans KR", sans-serif';
+      ctx.fillText('☁️ 몽실몽실 한 달 변화 리포트', 110, 158);
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '28px "Gowun Dodum", "Noto Sans KR", sans-serif';
+      ctx.fillText(periodText, 110, 210);
+
+      const loadImg = (src) => new Promise((res) => {
+        if (!src) return res(null);
+        const img = new Image();
+        img.onload = () => res(img);
+        img.onerror = () => res(null);
+        img.src = src;
+      });
+
+      Promise.all([loadImg(bItem?.image), loadImg(aItem?.image)]).then(([imgB, imgA]) => {
+        const drawPhoto = (img, x, label, date) => {
+          drawRoundRect(ctx, x, 260, 410, 530, 32);
+          ctx.fillStyle = '#f8fafc';
+          ctx.fill();
+          ctx.save();
+          drawRoundRect(ctx, x + 14, 274, 382, 440, 24);
+          ctx.clip();
+          if (img) {
+            ctx.drawImage(img, x + 14, 274, 382, 440);
+          } else {
+            ctx.fillStyle = '#e0f2fe';
+            ctx.fillRect(x + 14, 274, 382, 440);
+          }
+          ctx.restore();
+          ctx.fillStyle = '#334155';
+          ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
+          ctx.fillText(`${label} · ${date || '-'}`, x + 22, 760);
+        };
+
+        drawPhoto(imgB, 110, 'BEFORE', bItem?.date);
+        drawPhoto(imgA || imgB, 560, 'AFTER', aItem?.date || bItem?.date);
+
+        // 통계 박스
+        drawRoundRect(ctx, 110, 840, 860, 360, 34);
+        ctx.fillStyle = '#fdf2f8';
+        ctx.fill();
+
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 34px "Noto Sans KR", sans-serif';
+        ctx.fillText(`🤍 몸무게: ${weightText}`, 152, 926);
+
+        ctx.fillStyle = '#0369a1';
+        ctx.font = 'bold 30px "Noto Sans KR", sans-serif';
+        ctx.fillText(`🫧 셀카 기록: 총 ${selfies.length}장`, 152, 996);
+
+        ctx.fillStyle = '#be185d';
+        ctx.font = 'bold 30px "Noto Sans KR", sans-serif';
+        ctx.fillText(`✨ 체크리스트: ${doneItems} / ${totalItems} (${checkPct}%)`, 152, 1066);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '24px "Gowun Dodum", "Noto Sans KR", sans-serif';
+        ctx.fillText('Cloud Beauty Tracker · 나만의 소중한 변화 기록', 152, 1142);
+
+        hasGeneratedReport = true;
+        document.getElementById('reportSummaryText').textContent = lastReportText;
+        document.getElementById('reportPreviewWrap').classList.remove('hidden');
+        showToast('✨ 몽실몽실 리포트 카드가 생성되었어요!');
+      });
+    }
+
+    function copyReportText() {
+      if (!lastReportText) {
+        showToast('먼저 "리포트 이미지 생성" 버튼을 눌러주세요!', true);
+        return;
+      }
+      const ta = document.createElement('textarea');
+      ta.value = lastReportText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('☁️ 리포트 문구를 복사했어요!');
+    }
+
+    function downloadReportPNG() {
+      if (!hasGeneratedReport) {
+        showToast('먼저 "리포트 이미지 생성" 버튼을 눌러주세요!', true);
+        return;
+      }
+      const canvas = document.getElementById('reportCanvas');
+      const a = document.createElement('a');
+      a.download = `cloud-beauty-report-${getTodayISO()}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+      showToast('🫧 PNG 리포트 카드를 다운로드했어요!');
+    }
+
+    // =========================================================
+    // 초기화 & 이벤트 바인딩
+    // =========================================================
+    function renderAll() {
+      renderChecklist();
+      renderWeightUI();
+      renderGallery();
+      renderComparison();
+      updateStorageBadge();
+    }
+
+    function bindEvents() {
+      document.getElementById('addChecklistForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const category = document.getElementById('newItemCategory').value;
+        const text = document.getElementById('newItemText').value.trim();
+        if (!text) return;
+        items.push({ id: `i-${Date.now()}`, category, text });
+        saveKey(KEYS.items, items);
+        document.getElementById('newItemText').value = '';
+        renderChecklist();
+        showToast('☁️ 새 항목이 추가되었어요!');
+      });
+
+      document.getElementById('editItemForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editItemId').value;
+        const category = document.getElementById('editItemCategory').value;
+        const text = document.getElementById('editItemText').value.trim();
+        const target = items.find((i) => i.id === id);
+        if (target && text) {
+          target.category = category;
+          target.text = text;
+          saveKey(KEYS.items, items);
+          renderChecklist();
+          closeEditModal();
+          showToast('항목이 수정되었어요!');
+        }
+      });
+
+      document.getElementById('weightGoalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const startKg = Number(document.getElementById('goalStartInput').value);
+        const targetKg = Number(document.getElementById('goalTargetInput').value);
+        if (Number.isNaN(startKg) || Number.isNaN(targetKg)) {
+          showToast('유효한 숫자를 입력해 주세요.', true);
+          return;
+        }
+        weightGoal = { startKg, targetKg };
+        saveKey(KEYS.goal, weightGoal);
+        renderWeightUI();
+        showToast('✨ 목표 체중이 저장되었어요!');
+      });
+
+      document.getElementById('weightLogForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const date = document.getElementById('wDate').value;
+        const weight = Number(document.getElementById('wValue').value);
+        const memo = document.getElementById('wMemo').value.trim();
+        if (!date || Number.isNaN(weight)) return;
+        weights.push({ id: `w-${Date.now()}`, date, weight, memo });
+        weights.sort((a, b) => a.date.localeCompare(b.date));
+        saveKey(KEYS.weights, weights);
+        document.getElementById('wValue').value = '';
+        document.getElementById('wMemo').value = '';
+        renderWeightUI();
+        showToast('🤍 몸무게가 기록되었어요!');
+      });
+
+      document.getElementById('sFile').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const res = await compressImage(file, 720, 0.7);
+          pendingImage = res.dataUrl;
+          const wrap = document.getElementById('uploadPreviewWrap');
+          wrap.classList.remove('hidden');
+          wrap.classList.add('flex');
+          document.getElementById('uploadPreviewImg').src = res.dataUrl;
+          document.getElementById('uploadPreviewInfo').textContent = `${file.name} (${res.width}×${res.height}px)`;
+        } catch (err) {
+          pendingImage = null;
+          showToast(err.message || '사진 처리에 실패했어요.', true);
+        }
+      });
+
+      document.getElementById('selfieForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!pendingImage) {
+          showToast('사진을 먼저 선택해 주세요!', true);
+          return;
+        }
+        const date = document.getElementById('sDate').value;
+        const memo = document.getElementById('sMemo').value.trim();
+        const next = [...selfies, { id: `s-${Date.now()}`, date, memo, image: pendingImage, createdAt: Date.now() }]
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+        try {
+          saveKey(KEYS.selfies, next);
+          selfies = next;
+          pendingImage = null;
+          document.getElementById('sFile').value = '';
+          document.getElementById('sMemo').value = '';
+          document.getElementById('uploadPreviewWrap').classList.add('hidden');
+          document.getElementById('uploadPreviewWrap').classList.remove('flex');
+          updateStorageBadge();
+          renderGallery();
+          renderComparison();
+          showToast('🫧 셀카가 몽실하게 저장되었어요!');
+        } catch {
+          showToast('브라우저 저장 공간이 가득 찼어요! JSON 백업 후 오래된 사진을 정리해 주세요.', true);
+        }
+      });
+
+      // 슬라이더 포인터 드래그
+      const box = document.getElementById('sliderBox');
+      const range = document.getElementById('sliderRange');
+      let dragging = false;
+      const move = (clientX) => {
+        const rect = box.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+        range.value = String(pct);
+        updateSliderPos(pct);
+      };
+      box.addEventListener('pointerdown', (e) => { dragging = true; box.setPointerCapture(e.pointerId); move(e.clientX); });
+      box.addEventListener('pointermove', (e) => { if (dragging) move(e.clientX); });
+      box.addEventListener('pointerup', () => { dragging = false; });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = getTodayISO();
+      document.getElementById('todayLabel').textContent = today;
+      document.getElementById('wDate').value = today;
+      document.getElementById('sDate').value = today;
+      loadData();
+      renderAll();
+      bindEvents();
+    });
+  </script>
+</body>
+</html>
